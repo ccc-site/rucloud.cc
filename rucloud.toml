@@ -1,0 +1,85 @@
+# rucloud.cc 的設定（容器裡的路徑）：改完在主機的 ~/rucloud.cc 執行 docker compose restart
+#   /srv/rucloud  ← 主機的 ~/rucloud（rucloud repo：examples/、apps/）
+#   /data         ← 主機的 ~/state（所有資料）
+#   /secrets      ← 主機的 ~/secrets（各應用的密鑰檔）
+# 用 upload-site.sh 部署的網站（ccc、webportal、rupm…）不寫在這裡，記在 /data/managed.json。
+state_dir = "/data"
+node = "node"
+bind = "0.0.0.0"
+
+# 依網域分派：https://<應用>.rucloud.cc/（HTTP 自動轉到 HTTPS）
+[edge]
+port = 80
+
+# DNS（Cloudflare，DNS only）：rucloud.cc 與 *.rucloud.cc 的 A 記錄 → 139.162.90.34
+[domain]
+base = "rucloud.cc"
+root = "portal"
+
+# HTTPS：Let's Encrypt 自動申請、續期（每個網域一張；app-builder 產生的 gen-* 第一次有人連線時才申請）
+[tls]
+port = 443
+redirect_http = true
+[tls.acme]
+# email = ["你的信箱"]   # 選填：憑證快到期卻續不了時 Let's Encrypt 會寄信通知
+
+# 管理 API 只聽主機的 127.0.0.1（容器用主機網路）：從外面用 SSH 通道連；token 在主機的 ~/state/admin-token
+[admin]
+port = 8799
+
+# app-builder 產生的專案：https://gen-<id>.rucloud.cc/
+[dynamic]
+grant = ["app-builder"]
+memory_mb = 96
+
+# 首頁：列出所有應用的連結（網域本身）
+[[app]]
+path = "/srv/rucloud/examples/portal"
+
+[[app]]
+path = "/srv/rucloud/examples/showcase"
+port = 8710
+
+[[app]]
+path = "/srv/rucloud/examples/hello"
+
+[[app]]
+path = "/srv/rucloud/apps/myshop"
+port = 8711
+env_file = "/secrets/myshop.env"
+d1_init = { DB = "schema.sql" }
+
+[[app]]
+path = "/srv/rucloud/apps/friendbook"
+port = 8712
+env_file = "/secrets/friendbook.env"
+d1_init = { DB = "schema.sql" }
+
+[[app]]
+path = "/srv/rucloud/examples/chat"
+port = 8713
+
+[[app]]
+path = "/srv/rucloud/apps/markpedia"
+port = 8714
+d1_init = { DB = "schema.sql" }
+
+[[app]]
+path = "/srv/rucloud/apps/map"
+port = 8715
+d1_init = { DB = "schema.sql" }
+
+[[app]]
+path = "/srv/rucloud/apps/music"
+port = 8716
+d1_init = { DB = "schema.sql" }
+
+[[app]]
+path = "/srv/rucloud/apps/app-builder"
+port = 8717
+env_file = "/secrets/app-builder.env"
+d1_init = { DB = "schema.sql" }
+
+[[app]]
+path = "/srv/rucloud/apps/boardgame"
+port = 8718

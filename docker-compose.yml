@@ -1,0 +1,43 @@
+# rucloud.cc 的正式部署。放在主機 service 帳號的 ~/rucloud.cc（這個 repo 的 clone），在那裡執行：
+#
+#   docker compose up -d --build     # 啟動 / 套用設定或版本的變更
+#   docker compose logs -f           # 看 log
+#   docker compose restart           # 重開（改了 rucloud.toml、密鑰檔之後）
+#
+# 主機上的目錄（都在 /home/service 底下，和這個 repo 平行）：
+#   ~/rucloud      rucloud repo 的 clone：examples/ 與 apps/ 的程式碼（唯讀掛進容器）
+#   ~/state        所有資料：D1、KV、R2、Durable Objects、憑證、用 upload-site.sh 部署的網站、admin-token
+#   ~/secrets      各應用的密鑰檔（*.env，權限 600，不在任何 repo 裡）
+services:
+  rucloud:
+    build:
+      context: .
+      args:
+        RUCLOUD_VERSION: ${RUCLOUD_VERSION:-v1.7.1}
+    image: rucloud-cc:${RUCLOUD_VERSION:-v1.7.1}
+    container_name: rucloud
+    # 用主機的網路：80 / 443 / 管理 API（127.0.0.1:8799）直接在主機上，
+    # 而且 Worker 看到的是使用者真正的 IP（橋接網路會全部變成 Docker 閘道的位址）
+    network_mode: host
+    # 和主機的 service 帳號同一個 uid / gid：~/state 裡的檔案維持 service 擁有，ssh 進來就能維護
+    user: "${SERVICE_UID:-1003}:${SERVICE_GID:-1003}"
+    restart: unless-stopped
+    # 收到 SIGTERM 後讓進行中的請求做完（rucloud 的 shutdown_timeout 預設 30 秒）
+    stop_grace_period: 45s
+    volumes:
+      - ./rucloud.toml:/etc/rucloud/rucloud.toml:ro
+      - ${RUCLOUD_SRC:-../rucloud}:/srv/rucloud:ro
+      - ${RUCLOUD_STATE:-../state}:/data
+      - ${RUCLOUD_SECRETS:-../secrets}:/secrets:ro
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8799/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
+    # 主機磁碟不大：Docker 的 log 最多保留 3 × 10 MB（各應用自己的 log 在 ~/state/<應用>/logs）
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
