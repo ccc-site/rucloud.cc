@@ -16,7 +16,9 @@ REPO=https://github.com/ccc-site/rucloud.cc.git
 
 say() { printf '\033[1m==> %s\033[0m\n' "$*"; }
 die() { printf '錯誤：%s\n' "$*" >&2; exit 1; }
-as_svc() { su - "$SVC" -c "$1"; }   # 新的登入 session：docker 群組立刻生效
+# 新的登入 session：docker 群組立刻生效。</dev/null：這個腳本是 `bash -s` 從標準輸入讀進來的，
+# 裡面的指令（例如 docker compose run）若讀標準輸入，會把腳本剩下的內容吃掉，後面的步驟就不會執行
+as_svc() { su - "$SVC" -c "$1" </dev/null; }
 
 [ "$(id -u)" -eq 0 ] || die "請用 root 執行"
 id "$SVC" >/dev/null 2>&1 || die "找不到帳號 $SVC"
@@ -24,9 +26,9 @@ id "$SVC" >/dev/null 2>&1 || die "找不到帳號 $SVC"
 
 say "1. 安裝 Docker"
 export DEBIAN_FRONTEND=noninteractive
-if ! command -v docker >/dev/null || ! docker compose version >/dev/null 2>&1; then
-  apt-get update -qq
-  apt-get install -y -qq docker.io docker-compose-v2 git curl >/dev/null
+if ! command -v docker >/dev/null || ! docker compose version >/dev/null 2>&1 || ! docker buildx version >/dev/null 2>&1; then
+  apt-get update -qq </dev/null
+  apt-get install -y -qq docker.io docker-compose-v2 docker-buildx git curl </dev/null >/dev/null
 fi
 systemctl enable --now docker >/dev/null
 usermod -aG docker "$SVC"
@@ -43,7 +45,7 @@ grep -q "^SERVICE_UID=" "$HOME_DIR/rucloud.cc/.env" 2>/dev/null || \
   printf 'SERVICE_UID=%s\nSERVICE_GID=%s\n' "$(id -u $SVC)" "$(id -g $SVC)" > "$HOME_DIR/rucloud.cc/.env"
 chown "$SVC:$SVC" "$HOME_DIR/rucloud.cc/.env"
 as_svc 'cd ~/rucloud.cc && docker compose build -q'
-as_svc 'cd ~/rucloud.cc && docker compose run --rm --no-deps --entrypoint rucloud rucloud check /etc/rucloud/rucloud.toml | tail -1'
+as_svc 'cd ~/rucloud.cc && docker compose run -T --rm --no-deps --entrypoint rucloud rucloud check /etc/rucloud/rucloud.toml | tail -1'
 
 say "3. 換手：停掉 systemd 的 rucloud，啟動容器"
 if systemctl is-enabled --quiet rucloud 2>/dev/null || systemctl is-active --quiet rucloud 2>/dev/null; then
