@@ -35,6 +35,7 @@
 | rupm | https://rupm.rucloud.cc/ | [ccc-claude-opus/rupm](https://github.com/ccc-claude-opus/rupm) 的 `site/`（多語言套件搜尋，Worker + D1） | 在 rupm repo 執行 `./deploy.sh`（`--index` 先重新產生索引）。它會呼叫 rucloud repo 的 `deploy/upload-site.sh`，金鑰用 `RUCLOUD_SSH_KEY=<這個 repo>/secret/service_ed25519` 指定 | 有（`~/state/rupm/secrets.json`，用 `scripts/put-secrets.sh rupm …` 設定，例如 GitHub token） |
 | ccc | https://ccc.rucloud.cc/ | rucloud repo 的 `sites/ccc`（陳鍾誠的個人介紹頁，只有靜態檔案） | `scripts/upload-site.sh <rucloud repo>/sites/ccc` | — |
 | webportal | https://webportal.rucloud.cc/ | rucloud repo 的 `sites/webportal`（入口網站，只有靜態檔案） | `scripts/upload-site.sh <rucloud repo>/sites/webportal` | — |
+| search | https://search.rucloud.cc/ | [ccc-claude-opus/rusearch](https://github.com/ccc-claude-opus/rusearch) 的 `apps/search`（Worker + rusearch-wasm，索引包內建在 `src/index.bin`；2026-12-18 上線，索引為 1,000 個 Lean 4 GitHub repo） | 先用 rusearch CLI 建新索引包換掉 `apps/search/src/index.bin`，再 `scripts/upload-site.sh <rusearch repo>/apps/search search`；步驟見 rusearch 的 `doc/deploy.md` | — |
 
 上傳的網站保留最近 10 個版本，可以回到上一版：在主機上 `rucloud rollback <名稱>`（要管理 API 的 token，見 runbook）。
 
