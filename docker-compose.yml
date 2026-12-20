@@ -22,6 +22,8 @@ services:
     # 和主機的 service 帳號同一個 uid / gid：~/state 裡的檔案維持 service 擁有，ssh 進來就能維護
     user: "${SERVICE_UID:-1003}:${SERVICE_GID:-1003}"
     restart: unless-stopped
+    env_file:
+      - ../secrets/cloudflare.env
     # 收到 SIGTERM 後讓進行中的請求做完（rucloud 的 shutdown_timeout 預設 30 秒）
     stop_grace_period: 45s
     volumes:

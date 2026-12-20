@@ -21,6 +21,7 @@ root = "portal"
 port = 443
 redirect_http = true
 [tls.acme]
+dns = { provider = "cloudflare", propagation_seconds = 120 }
 # email = ["你的信箱"]   # 選填：憑證快到期卻續不了時 Let's Encrypt 會寄信通知
 
 # 管理 API 只聽主機的 127.0.0.1（容器用主機網路）：從外面用 SSH 通道連；token 在主機的 ~/state/admin-token
