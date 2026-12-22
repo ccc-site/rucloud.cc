@@ -36,6 +36,7 @@
 | ccc | https://ccc.rucloud.cc/ | rucloud repo 的 `sites/ccc`（陳鍾誠的個人介紹頁，只有靜態檔案） | `scripts/upload-site.sh <rucloud repo>/sites/ccc` | — |
 | webportal | https://webportal.rucloud.cc/ | rucloud repo 的 `sites/webportal`（入口網站，只有靜態檔案） | `scripts/upload-site.sh <rucloud repo>/sites/webportal` | — |
 | search | https://search.rucloud.cc/ | [ccc-claude-opus/rusearch](https://github.com/ccc-claude-opus/rusearch) 的 `apps/search`（Worker + rusearch-wasm，索引包內建在 `src/index.bin`；2026-12-18 上線，索引為 1,000 個 Lean 4 GitHub repo） | 先用 rusearch CLI 建新索引包換掉 `apps/search/src/index.bin`，再 `scripts/upload-site.sh <rusearch repo>/apps/search search`；步驟見 rusearch 的 `doc/deploy.md` | — |
+| mybook | https://mybook.rucloud.cc/ | muse/mybook（社交筆記與書籤：書籤/網頁區塊/截圖、公開/私人、Google/GitHub OAuth 登入、Chrome extension 以 OAuth PKCE 擷取、PWA；同一專案可部署 Cloudflare/rucloud） | `scripts/upload-site.sh <mybook 資料夾> mybook`；D1 migrations 部署時自動套用 | 有（`~/state/mybook/secrets.json`：`AUTH_SECRET`、`PUBLIC_ORIGIN`，用 `scripts/put-secrets.sh mybook …` 設定；Google/GitHub client secret 之後同法加入） |
 
 上傳的網站保留最近 10 個版本，可以回到上一版：在主機上 `rucloud rollback <名稱>`（要管理 API 的 token，見 runbook）。
 
