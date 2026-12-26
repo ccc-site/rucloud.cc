@@ -5,7 +5,7 @@
 #   RUCLOUD_VERSION=v1.8.0 docker compose build  # 換版本
 FROM node:24-bookworm-slim
 
-ARG RUCLOUD_VERSION=v1.9.0
+ARG RUCLOUD_VERSION=v1.9.1
 ARG TARGETARCH
 
 # curl 也給健康檢查用；setcap 讓 rucloud 不是 root 也能聽 80 / 443

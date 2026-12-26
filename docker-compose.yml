@@ -13,8 +13,8 @@ services:
     build:
       context: .
       args:
-        RUCLOUD_VERSION: ${RUCLOUD_VERSION:-v1.9.0}
-    image: rucloud-cc:${RUCLOUD_VERSION:-v1.9.0}
+        RUCLOUD_VERSION: ${RUCLOUD_VERSION:-v1.9.1}
+    image: rucloud-cc:${RUCLOUD_VERSION:-v1.9.1}
     container_name: rucloud
     # 用主機的網路：80 / 443 / 管理 API（127.0.0.1:8799）直接在主機上，
     # 而且 Worker 看到的是使用者真正的 IP（橋接網路會全部變成 Docker 閘道的位址）
